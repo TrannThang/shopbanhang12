@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.name }} — Khách hàng{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4 d-flex align-items-center gap-3 flex-wrap">
+  <a href="/customers" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold"><i class="bi bi-person-circle me-2 text-primary"></i>Hồ sơ khách hàng</h4>
+  <div class="ms-auto d-flex gap-2">
+    <a href="/orders/new" class="btn btn-sm btn-primary">
+      <i class="bi bi-plus-circle me-1"></i>Tạo đơn
+    </a>
+    <button class="btn btn-sm btn-outline-secondary" id="editCustomerBtn">
+      <i class="bi bi-pencil me-1"></i>Sửa
+    </button>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Customer Profile -->
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body text-center pt-4">
+        <div class="customer-avatar-lg mx-auto mb-3" id="avatarLetter">{{ customer.name[0].upper() }}</div>
+        <h5 class="fw-bold mb-1" id="displayName">{{ customer.name }}</h5>
+        <p class="text-muted mb-3" id="displayPhone">{{ customer.phone }}</p>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="stat-mini stat-blue">
+              <div class="fw-bold fs-5">{{ orders|length }}</div>
+              <div class="small text-muted">Đơn hàng</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-mini stat-green">
+              {% set total = orders | sum(attribute='total_amount') %}
+              <div class="fw-bold fs-6">{{ total | currency }}</div>
+              <div class="small text-muted">Tổng chi tiêu</div>
+            </div>
+          </div>
+        </div>
+
+        {% if customer.address %}
+        <div class="text-start bg-light rounded p-3 mb-3">
+          <div class="text-muted small mb-1"><i class="bi bi-geo-alt-fill me-1 text-primary"></i>Địa chỉ</div>
+          <div id="displayAddress">{{ customer.address }}</div>
+        </div>
+        {% else %}
+        <div class="text-muted small mb-3" id="displayAddress">Chưa có địa chỉ</div>
+        {% endif %}
+
+        {% if customer.note %}
+        <div class="text-start bg-light rounded p-3">
+          <div class="text-muted small mb-1"><i class="bi bi-sticky-fill me-1 text-warning"></i>Ghi chú</div>
+          <div id="displayNote">{{ customer.note }}</div>
+        </div>
+        {% else %}
+        <div class="d-none" id="displayNote"></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Order History -->
+  <div class="col-12 col-md-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-bold">
+          <i class="bi bi-clock-history me-2 text-primary"></i>Lịch sử đơn hàng
+          <span class="badge bg-primary ms-1">{{ orders|length }}</span>
+        </h6>
+      </div>
+      {% if orders %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Ngày</th>
+              <th>Sản phẩm</th>
+              <th class="text-end">Tổng tiền</th>
+              <th class="text-center">Trạng thái</th>
+              <th class="pe-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td class="ps-3 text-nowrap fw-semibold">{{ o.order_date }}</td>
+              <td>
+                {% for item in o.items[:2] %}
+                  <span class="badge bg-light text-dark border me-1">
+                    {{ item.product_name }}{% if item.size %} ({{item.size}}){% endif %}
+                  </span>
+                {% endfor %}
+                {% if o.items|length > 2 %}
+                  <span class="text-muted small">+{{ o.items|length - 2 }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-bold text-primary">{{ o.total_amount | currency }}</td>
+              <td class="text-center">
+                {% if o.status == 'completed' %}
+                  <span class="badge badge-status-done">Hoàn thành</span>
+                {% elif o.status == 'pending' %}
+                  <span class="badge badge-status-pending">Đang xử lý</span>
+                {% else %}
+                  <span class="badge badge-status-cancel">Huỷ</span>
+                {% endif %}
+              </td>
+              <td class="pe-3">
+                <a href="/orders/{{ o._id }}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-bag fs-1 d-block mb-2"></i>
+        Chưa có đơn hàng nào
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Edit Customer Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-fill me-2 text-primary"></i>Sửa thông tin khách</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Tên khách <span class="text-danger">*</span></label>
+          <input type="text" id="editName" class="form-control" value="{{ customer.name }}" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+          <input type="tel" id="editPhone" class="form-control" value="{{ customer.phone }}" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Địa chỉ</label>
+          <textarea id="editAddress" class="form-control" rows="2">{{ customer.address or '' }}</textarea>
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold">Ghi chú</label>
+          <input type="text" id="editNote" class="form-control" value="{{ customer.note or '' }}" />
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+        <button type="button" class="btn btn-primary fw-semibold px-4" id="saveCustomerBtn">
+          <i class="bi bi-save-fill me-1"></i>Lưu
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const CUSTOMER_ID = '{{ customer._id }}';
+  const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+
+  document.getElementById('editCustomerBtn').addEventListener('click', () => editModal.show());
+
+  document.getElementById('saveCustomerBtn').addEventListener('click', async function() {
+    const name = document.getElementById('editName').value.trim();
+    const phone = document.getElementById('editPhone').value.trim();
+    if (!name || !phone) { alert('Vui lòng nhập tên và SĐT!'); return; }
+
+    const res = await fetch(`/customers/${CUSTOMER_ID}/edit`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name, phone,
+        address: document.getElementById('editAddress').value,
+        note: document.getElementById('editNote').value,
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      document.querySelector('#displayName').textContent = name;
+      document.querySelector('#displayPhone').textContent = phone;
+      document.querySelector('#displayAddress').textContent = document.getElementById('editAddress').value || 'Chưa có địa chỉ';
+      document.querySelector('#avatarLetter').textContent = name[0].toUpperCase();
+      editModal.hide();
+    }
+  });
+</script>
+{% endblock %}

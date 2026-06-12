@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Tổng quan — Shop Trẻ Em{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h4 class="mb-0 fw-bold"><i class="bi bi-speedometer2 me-2 text-primary"></i>Tổng quan</h4>
+  <small class="text-muted">Hôm nay: {{ now.strftime('%d/%m/%Y') if now else '' }}</small>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card stat-pink">
+      <div class="stat-icon"><i class="bi bi-bag-check-fill"></i></div>
+      <div class="stat-value">{{ stats.orders_today }}</div>
+      <div class="stat-label">Đơn hôm nay</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="bi bi-cash-coin"></i></div>
+      <div class="stat-value">{{ stats.revenue_today | currency }}</div>
+      <div class="stat-label">Doanh thu hôm nay</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-calendar-week"></i></div>
+      <div class="stat-value">{{ stats.orders_this_week }}</div>
+      <div class="stat-label">Đơn tuần này</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card stat-teal">
+      <div class="stat-icon"><i class="bi bi-bag-fill"></i></div>
+      <div class="stat-value">{{ stats.orders_this_month }}</div>
+      <div class="stat-label">Đơn tháng này</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="stat-value">{{ stats.revenue_this_month | currency }}</div>
+      <div class="stat-label">Doanh thu tháng</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-value">{{ stats.total_customers }}</div>
+      <div class="stat-label">Tổng khách hàng</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-6">
+    <a href="/orders/new" class="quick-action-btn btn-primary-custom">
+      <i class="bi bi-plus-circle-fill fs-4"></i>
+      <div>
+        <div class="fw-semibold">Tạo đơn hàng mới</div>
+        <small>Nhập đơn nhanh cho khách</small>
+      </div>
+    </a>
+  </div>
+  <div class="col-12 col-md-6">
+    <a href="/customers" class="quick-action-btn btn-secondary-custom">
+      <i class="bi bi-search fs-4"></i>
+      <div>
+        <div class="fw-semibold">Tìm khách hàng</div>
+        <small>Tra cứu địa chỉ, lịch sử mua</small>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between py-3">
+    <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Đơn hàng gần đây</h6>
+    <a href="/orders" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+  </div>
+  <div class="card-body p-0">
+    {% if recent_orders %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Ngày</th>
+            <th>Khách hàng</th>
+            <th class="d-none d-md-table-cell">Địa chỉ</th>
+            <th class="d-none d-md-table-cell">Sản phẩm</th>
+            <th class="text-end">Tổng tiền</th>
+            <th class="text-center">Trạng thái</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td class="ps-3 text-nowrap">{{ o.order_date }}</td>
+            <td>
+              <div class="fw-semibold">{{ o.customer.name if o.customer else '—' }}</div>
+              <small class="text-muted">{{ o.customer.phone if o.customer else '' }}</small>
+            </td>
+            <td class="d-none d-md-table-cell text-muted small">
+              {{ o.customer.address if o.customer else '—' }}
+            </td>
+            <td class="d-none d-md-table-cell">
+              {% for item in o.items[:2] %}
+                <span class="badge bg-light text-dark border me-1">{{ item.product_name }}</span>
+              {% endfor %}
+              {% if o.items|length > 2 %}
+                <span class="text-muted small">+{{ o.items|length - 2 }}</span>
+              {% endif %}
+            </td>
+            <td class="text-end fw-semibold text-primary">{{ o.total_amount | currency }}</td>
+            <td class="text-center">
+              {% if o.status == 'completed' %}
+                <span class="badge badge-status-done">Hoàn thành</span>
+              {% elif o.status == 'pending' %}
+                <span class="badge badge-status-pending">Đang xử lý</span>
+              {% else %}
+                <span class="badge badge-status-cancel">Huỷ</span>
+              {% endif %}
+            </td>
+            <td class="text-end pe-3">
+              <a href="/orders/{{ o._id }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      Chưa có đơn hàng nào. <a href="/orders/new">Tạo đơn đầu tiên</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Inject today date for template
+  document.addEventListener('DOMContentLoaded', function() {
+    const d = new Date();
+    const el = document.querySelector('.page-header small');
+    if (el) {
+      el.textContent = 'Hôm nay: ' + d.toLocaleDateString('vi-VN');
+    }
+  });
+</script>
+{% endblock %}

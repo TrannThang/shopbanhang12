@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Chi tiết đơn hàng{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4 d-flex align-items-center gap-3 flex-wrap">
+  <a href="/orders" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold"><i class="bi bi-receipt me-2 text-primary"></i>Chi tiết đơn hàng</h4>
+  <div class="ms-auto d-flex gap-2">
+    <a href="/orders/{{ order._id }}/edit" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-pencil me-1"></i>Sửa
+    </a>
+    <button type="button" class="btn btn-sm btn-outline-danger" id="deleteBtn">
+      <i class="bi bi-trash3 me-1"></i>Xoá
+    </button>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-md-5">
+    <!-- Customer Info -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-person-fill me-2 text-primary"></i>Khách hàng</h6>
+      </div>
+      <div class="card-body">
+        <a href="/customers/{{ order.customer_id }}" class="text-decoration-none">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="customer-avatar">{{ customer.name[0].upper() if customer else '?' }}</div>
+            <div>
+              <div class="fw-bold fs-6">{{ customer.name if customer else '—' }}</div>
+              <div class="text-muted">{{ customer.phone if customer else '' }}</div>
+            </div>
+          </div>
+        </a>
+        {% if customer and customer.address %}
+        <div class="info-row"><i class="bi bi-geo-alt text-muted me-2"></i>{{ customer.address }}</div>
+        {% endif %}
+        {% if customer and customer.note %}
+        <div class="info-row"><i class="bi bi-sticky text-muted me-2"></i>{{ customer.note }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Order Info -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle-fill me-2 text-primary"></i>Thông tin đơn</h6>
+      </div>
+      <div class="card-body">
+        <div class="info-row">
+          <i class="bi bi-calendar3 text-muted me-2"></i>
+          <span class="text-muted me-2">Ngày đặt:</span>
+          <strong>{{ order.order_date }}</strong>
+        </div>
+        <div class="info-row">
+          <i class="bi bi-flag text-muted me-2"></i>
+          <span class="text-muted me-2">Trạng thái:</span>
+          {% if order.status == 'completed' %}
+            <span class="badge badge-status-done">Hoàn thành</span>
+          {% elif order.status == 'pending' %}
+            <span class="badge badge-status-pending">Đang xử lý</span>
+          {% else %}
+            <span class="badge badge-status-cancel">Huỷ</span>
+          {% endif %}
+        </div>
+        {% if order.note %}
+        <div class="info-row">
+          <i class="bi bi-chat-left-text text-muted me-2"></i>
+          <span class="text-muted me-2">Ghi chú:</span>{{ order.note }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-7">
+    <!-- Products -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-bag-fill me-2 text-primary"></i>Sản phẩm ({{ order.items|length }})</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Sản phẩm</th>
+                <th class="text-center">SL</th>
+                <th class="text-end">Đơn giá</th>
+                <th class="text-end pe-3">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in order.items %}
+              <tr>
+                <td class="ps-3">
+                  <div class="fw-semibold">{{ item.product_name }}</div>
+                  <div class="text-muted small">
+                    {% if item.size %}Size: {{ item.size }}{% endif %}
+                    {% if item.color %} &bull; {{ item.color }}{% endif %}
+                  </div>
+                </td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end text-muted">{{ item.price | currency }}</td>
+                <td class="text-end pe-3 fw-semibold">{{ (item.price * item.quantity) | currency }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="3" class="ps-3 fw-bold text-end">Tổng cộng:</td>
+                <td class="pe-3 fw-bold fs-5 text-primary text-end">{{ order.total_amount | currency }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận xoá</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Bạn có chắc muốn xoá đơn hàng của <strong>{{ customer.name if customer else 'khách này' }}</strong> ngày <strong>{{ order.order_date }}</strong>?
+        Hành động này không thể hoàn tác.
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+        <form action="/orders/{{ order._id }}/delete" method="POST" class="d-inline">
+          <button type="submit" class="btn btn-danger">Xoá đơn hàng</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('deleteBtn').addEventListener('click', function() {
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+  });
+</script>
+{% endblock %}

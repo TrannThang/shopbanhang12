@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Danh sách đơn hàng{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <h4 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Danh sách đơn hàng</h4>
+  <a href="/orders/new" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Tạo đơn mới
+  </a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body py-3">
+    <form method="GET" action="/orders" class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="search" class="form-control border-start-0 ps-0"
+                 placeholder="Tên, SĐT, địa chỉ khách..." value="{{ search }}" />
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+        <input type="date" name="date_from" class="form-control" value="{{ date_from }}" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+        <input type="date" name="date_to" class="form-control" value="{{ date_to }}" />
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-filter-circle me-1"></i>Lọc
+        </button>
+        <a href="/orders" class="btn btn-outline-secondary">
+          <i class="bi bi-x-circle"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+    <span class="fw-semibold text-muted small">
+      Tìm thấy <strong class="text-dark">{{ orders|length }}</strong> đơn hàng
+    </span>
+  </div>
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-3">Ngày</th>
+          <th>Khách hàng</th>
+          <th class="d-none d-md-table-cell">Địa chỉ</th>
+          <th class="d-none d-lg-table-cell">Sản phẩm</th>
+          <th class="text-end">Tổng tiền</th>
+          <th class="text-center d-none d-sm-table-cell">Trạng thái</th>
+          <th class="text-center pe-3">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="ps-3 text-nowrap">
+            <span class="fw-semibold">{{ o.order_date }}</span>
+          </td>
+          <td>
+            <a href="/customers/{{ o.customer_id }}" class="fw-semibold text-decoration-none text-dark link-hover">
+              {{ o.customer.name if o.customer else '—' }}
+            </a>
+            <div class="text-muted small">{{ o.customer.phone if o.customer else '' }}</div>
+          </td>
+          <td class="d-none d-md-table-cell text-muted small" style="max-width:180px">
+            <span class="text-truncate d-block" title="{{ o.customer.address if o.customer else '' }}">
+              {{ o.customer.address if o.customer else '—' }}
+            </span>
+          </td>
+          <td class="d-none d-lg-table-cell">
+            {% for item in o.items[:2] %}
+              <span class="badge bg-light text-dark border me-1 mb-1">
+                {{ item.product_name }}
+                {% if item.size %}({{ item.size }}){% endif %}
+                x{{ item.quantity }}
+              </span>
+            {% endfor %}
+            {% if o.items|length > 2 %}
+              <span class="text-muted small">+{{ o.items|length - 2 }} sp</span>
+            {% endif %}
+          </td>
+          <td class="text-end fw-bold text-primary text-nowrap">{{ o.total_amount | currency }}</td>
+          <td class="text-center d-none d-sm-table-cell">
+            {% if o.status == 'completed' %}
+              <span class="badge badge-status-done">Hoàn thành</span>
+            {% elif o.status == 'pending' %}
+              <span class="badge badge-status-pending">Đang xử lý</span>
+            {% else %}
+              <span class="badge badge-status-cancel">Huỷ</span>
+            {% endif %}
+          </td>
+          <td class="text-center pe-3">
+            <div class="d-flex gap-1 justify-content-center">
+              <a href="/orders/{{ o._id }}" class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="/orders/{{ o._id }}/edit" class="btn btn-sm btn-outline-secondary" title="Sửa">
+                <i class="bi bi-pencil"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-search fs-1 d-block mb-3"></i>
+    <p class="mb-1 fw-semibold">Không tìm thấy đơn hàng nào</p>
+    <p class="small">Thử thay đổi bộ lọc hoặc <a href="/orders/new">tạo đơn mới</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

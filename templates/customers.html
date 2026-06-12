@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Khách hàng{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <h4 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2 text-primary"></i>Khách hàng</h4>
+  <span class="text-muted small">{{ customers|length }} khách hàng</span>
+</div>
+
+<!-- Search -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body py-3">
+    <form method="GET" action="/customers" class="row g-2 align-items-end">
+      <div class="col-12 col-md-8">
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="search" class="form-control border-start-0 ps-0"
+                 placeholder="Tìm theo tên, SĐT, địa chỉ..." value="{{ search }}" />
+        </div>
+      </div>
+      <div class="col-12 col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-filter-circle me-1"></i>Tìm kiếm
+        </button>
+        {% if search %}
+        <a href="/customers" class="btn btn-outline-secondary"><i class="bi bi-x-circle"></i></a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Customer Grid -->
+{% if customers %}
+<div class="row g-3">
+  {% for c in customers %}
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="card shadow-sm border-0 customer-card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div class="customer-avatar flex-shrink-0">{{ c.name[0].upper() }}</div>
+          <div class="flex-grow-1 min-w-0">
+            <a href="/customers/{{ c._id }}" class="fw-bold text-decoration-none text-dark link-hover d-block text-truncate">
+              {{ c.name }}
+            </a>
+            <div class="text-muted small">
+              <i class="bi bi-telephone me-1"></i>{{ c.phone }}
+            </div>
+          </div>
+          <a href="/customers/{{ c._id }}" class="btn btn-sm btn-outline-primary flex-shrink-0">
+            <i class="bi bi-eye"></i>
+          </a>
+        </div>
+
+        {% if c.address %}
+        <div class="text-muted small mb-2">
+          <i class="bi bi-geo-alt me-1"></i>
+          <span class="text-truncate d-inline-block" style="max-width:220px;vertical-align:bottom" title="{{ c.address }}">
+            {{ c.address }}
+          </span>
+        </div>
+        {% endif %}
+
+        <div class="d-flex gap-3 mt-2 pt-2 border-top">
+          <div class="text-center flex-fill">
+            <div class="fw-bold text-primary">{{ c.order_count }}</div>
+            <div class="text-muted" style="font-size:0.72rem">Đơn hàng</div>
+          </div>
+          <div class="text-center flex-fill">
+            <div class="fw-bold text-success">{{ c.total_spent | currency }}</div>
+            <div class="text-muted" style="font-size:0.72rem">Tổng chi tiêu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-people fs-1 d-block mb-3"></i>
+  <p class="fw-semibold mb-1">Không tìm thấy khách hàng nào</p>
+  <p class="small">Khách hàng sẽ được tạo tự động khi bạn tạo đơn hàng mới</p>
+  <a href="/orders/new" class="btn btn-primary mt-2">
+    <i class="bi bi-plus-lg me-1"></i>Tạo đơn đầu tiên
+  </a>
+</div>
+{% endif %}
+{% endblock %}

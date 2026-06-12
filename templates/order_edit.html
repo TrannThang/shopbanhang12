@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Sửa đơn hàng{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4 d-flex align-items-center gap-3">
+  <a href="/orders/{{ order._id }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Sửa đơn hàng</h4>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <!-- Customer (readonly search, editable address/note) -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-person-fill me-2 text-primary"></i>Khách hàng</h6>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info py-2 px-3 mb-3">
+          <i class="bi bi-lock-fill me-1"></i>
+          <strong>{{ customer.name }}</strong> — {{ customer.phone }}
+        </div>
+        <input type="hidden" id="customerIdHidden" value="{{ customer._id }}" />
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Địa chỉ</label>
+          <textarea id="customerAddress" class="form-control" rows="2">{{ customer.address or '' }}</textarea>
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold">Ghi chú khách</label>
+          <input type="text" id="customerNote" class="form-control" value="{{ customer.note or '' }}" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle-fill me-2 text-primary"></i>Thông tin đơn hàng</h6>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Ngày đặt</label>
+          <input type="date" id="orderDate" class="form-control" value="{{ order.order_date }}" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Trạng thái</label>
+          <select id="orderStatus" class="form-select">
+            <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>✅ Hoàn thành</option>
+            <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>⏳ Đang xử lý</option>
+            <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>❌ Huỷ</option>
+          </select>
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold">Ghi chú đơn</label>
+          <textarea id="orderNote" class="form-control" rows="2">{{ order.note or '' }}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-bag-fill me-2 text-primary"></i>Sản phẩm</h6>
+        <button type="button" class="btn btn-sm btn-primary" id="addItemBtn">
+          <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
+        </button>
+      </div>
+      <div class="card-body">
+        <div id="itemsList"></div>
+        <div id="emptyItems" class="text-center py-4 text-muted d-none">
+          <i class="bi bi-bag-plus fs-2 d-block mb-2"></i>Nhấn "Thêm sản phẩm"
+        </div>
+      </div>
+      <div class="card-footer bg-light border-top">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-semibold text-muted">Tổng cộng:</span>
+          <span class="fw-bold fs-5 text-primary" id="totalAmount">0đ</span>
+        </div>
+      </div>
+    </div>
+    <div class="mt-3 d-flex gap-2 justify-content-end">
+      <a href="/orders/{{ order._id }}" class="btn btn-outline-secondary px-4">Huỷ</a>
+      <button type="button" class="btn btn-primary px-5 fw-semibold" id="saveOrderBtn">
+        <i class="bi bi-save-fill me-2"></i>Lưu thay đổi
+      </button>
+    </div>
+  </div>
+</div>
+
+<template id="itemTemplate">
+  <div class="item-row card border mb-3 p-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-sm-5">
+        <label class="form-label small fw-semibold mb-1">Tên sản phẩm <span class="text-danger">*</span></label>
+        <input type="text" class="form-control form-control-sm item-name" placeholder="VD: Áo thun bé trai" />
+      </div>
+      <div class="col-6 col-sm-2">
+        <label class="form-label small fw-semibold mb-1">Size</label>
+        <input type="text" class="form-control form-control-sm item-size" placeholder="2T..." />
+      </div>
+      <div class="col-6 col-sm-3">
+        <label class="form-label small fw-semibold mb-1">Màu sắc</label>
+        <input type="text" class="form-control form-control-sm item-color" placeholder="Xanh..." />
+      </div>
+      <div class="col-6 col-sm-2 d-flex align-items-end">
+        <button type="button" class="btn btn-sm btn-outline-danger w-100 remove-item-btn">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+      <div class="col-6 col-sm-4">
+        <label class="form-label small fw-semibold mb-1">Đơn giá (đ)</label>
+        <input type="number" class="form-control form-control-sm item-price" placeholder="85000" min="0" step="1000" />
+      </div>
+      <div class="col-6 col-sm-3">
+        <label class="form-label small fw-semibold mb-1">Số lượng</label>
+        <input type="number" class="form-control form-control-sm item-qty" value="1" min="1" />
+      </div>
+      <div class="col-12 col-sm-5 d-flex align-items-end">
+        <div class="item-subtotal-box w-100 text-end">
+          <span class="text-muted small">Thành tiền: </span>
+          <span class="fw-semibold text-primary item-subtotal">0đ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const EXISTING_ITEMS = {{ order.items | tojson }};
+  const ORDER_ID = '{{ order._id }}';
+  const SAVE_URL = '/orders/' + ORDER_ID + '/update';
+  const REDIRECT_URL = '/orders/' + ORDER_ID;
+  const IS_EDIT = true;
+</script>
+<script src="{{ url_for('static', filename='js/order_form.js') }}"></script>
+{% endblock %}
