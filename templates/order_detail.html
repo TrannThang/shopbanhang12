@@ -77,7 +77,7 @@
     <!-- Products -->
     <div class="card shadow-sm border-0">
       <div class="card-header bg-white border-bottom py-3">
-        <h6 class="mb-0 fw-bold"><i class="bi bi-bag-fill me-2 text-primary"></i>Sản phẩm ({{ order.items|length }})</h6>
+        <h6 class="mb-0 fw-bold"><i class="bi bi-bag-fill me-2 text-primary"></i>Sản phẩm ({{ order['items']|length }})</h6>
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -91,7 +91,7 @@
               </tr>
             </thead>
             <tbody>
-              {% for item in order.items %}
+              {% for item in order['items'] %}
               <tr>
                 <td class="ps-3">
                   <div class="fw-semibold">{{ item.product_name }}</div>

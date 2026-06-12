@@ -127,7 +127,7 @@
 
 {% block scripts %}
 <script>
-  const EXISTING_ITEMS = {{ order.items | tojson }};
+  const EXISTING_ITEMS = {{ order['items'] | tojson }};
   const ORDER_ID = '{{ order._id }}';
   const SAVE_URL = '/orders/' + ORDER_ID + '/update';
   const REDIRECT_URL = '/orders/' + ORDER_ID;

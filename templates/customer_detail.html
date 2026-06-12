@@ -87,13 +87,13 @@
             <tr>
               <td class="ps-3 text-nowrap fw-semibold">{{ o.order_date }}</td>
               <td>
-                {% for item in o.items[:2] %}
+                {% for item in o['items'][:2] %}
                   <span class="badge bg-light text-dark border me-1">
                     {{ item.product_name }}{% if item.size %} ({{item.size}}){% endif %}
                   </span>
                 {% endfor %}
-                {% if o.items|length > 2 %}
-                  <span class="text-muted small">+{{ o.items|length - 2 }}</span>
+                {% if o['items']|length > 2 %}
+                  <span class="text-muted small">+{{ o['items']|length - 2 }}</span>
                 {% endif %}
               </td>
               <td class="text-end fw-bold text-primary">{{ o.total_amount | currency }}</td>

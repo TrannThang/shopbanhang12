@@ -80,15 +80,15 @@
             </span>
           </td>
           <td class="d-none d-lg-table-cell">
-            {% for item in o.items[:2] %}
+            {% for item in o['items'][:2] %}
               <span class="badge bg-light text-dark border me-1 mb-1">
                 {{ item.product_name }}
                 {% if item.size %}({{ item.size }}){% endif %}
                 x{{ item.quantity }}
               </span>
             {% endfor %}
-            {% if o.items|length > 2 %}
-              <span class="text-muted small">+{{ o.items|length - 2 }} sp</span>
+            {% if o['items']|length > 2 %}
+              <span class="text-muted small">+{{ o['items']|length - 2 }} sp</span>
             {% endif %}
           </td>
           <td class="text-end fw-bold text-primary text-nowrap">{{ o.total_amount | currency }}</td>

@@ -108,11 +108,11 @@
               {{ o.customer.address if o.customer else '—' }}
             </td>
             <td class="d-none d-md-table-cell">
-              {% for item in o.items[:2] %}
+              {% for item in o['items'][:2] %}
                 <span class="badge bg-light text-dark border me-1">{{ item.product_name }}</span>
               {% endfor %}
-              {% if o.items|length > 2 %}
-                <span class="text-muted small">+{{ o.items|length - 2 }}</span>
+              {% if o['items']|length > 2 %}
+                <span class="text-muted small">+{{ o['items']|length - 2 }}</span>
               {% endif %}
             </td>
             <td class="text-end fw-semibold text-primary">{{ o.total_amount | currency }}</td>
