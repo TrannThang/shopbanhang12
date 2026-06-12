@@ -32,10 +32,22 @@ def ensure_indexes():
 
 
 def fmt_currency(amount):
-    return f"{int(amount):,}đ"
+    try:
+        return f"{int(amount or 0):,}đ"
+    except (TypeError, ValueError):
+        return "0đ"
 
 
 app.jinja_env.filters['currency'] = fmt_currency
+
+
+@app.route('/health')
+def health():
+    try:
+        client.admin.command('ping')
+        return jsonify({'status': 'ok', 'mongodb': 'connected', 'python': os.sys.version})
+    except Exception as e:
+        return jsonify({'status': 'error', 'mongodb': str(e)}), 500
 
 
 def serialize(doc):
