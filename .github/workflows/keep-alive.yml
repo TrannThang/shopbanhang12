@@ -1,0 +1,13 @@
+name: Keep Render awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'  # moi 10 phut (UTC)
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://shopbanhang12.onrender.com/health
